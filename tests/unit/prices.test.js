@@ -7,6 +7,8 @@ import {
   remapProductId,
   parsePrice,
   listEstimate,
+  mealCost,
+  weekCost,
   normalizeReceiptName,
   addReceiptName,
   matchReceiptLines,
@@ -37,11 +39,30 @@ describe('Preis eingeben', () => {
 });
 
 describe('Schätzung für den Zettel', () => {
-  it('summiert bekannte Preise aller Einträge, zählt fehlende', () => {
-    expect(listEstimate(snap())).toEqual({ total: 309, priced: 2, missing: 1 });
+  it('summiert bekannte Preise, getrennt nach offen und im Wagen; zählt fehlende', () => {
+    // p1 Joghurt 0,59 offen, p3 Brot 2,50 im Wagen, p2 Milch ohne Preis
+    expect(listEstimate(snap())).toEqual({ total: 309, open: 59, cart: 250, priced: 2, missing: 1 });
   });
   it('leerer Zettel', () => {
-    expect(listEstimate(emptySnapshot())).toEqual({ total: 0, priced: 0, missing: 0 });
+    expect(listEstimate(emptySnapshot())).toEqual({ total: 0, open: 0, cart: 0, priced: 0, missing: 0 });
+  });
+  it('Wochensumme: alle Planeinträge, doppelt geplant zählt doppelt, ohne Preis zählt nicht', () => {
+    const s = snap();
+    const withPrice = [s.products.p1, s.products.p3]; // 0,59 + 2,50
+    const days = [
+      { day: '2026-11-23', entries: [{ ingredients: withPrice }, { ingredients: [s.products.p2] }] },
+      { day: '2026-11-24', entries: [] },
+      { day: '2026-11-25', entries: [{ ingredients: withPrice }] },
+    ];
+    expect(weekCost(days)).toEqual({ total: 618, priced: 2 });
+    expect(weekCost([{ day: 'x', entries: [] }])).toEqual({ total: 0, priced: 0 });
+  });
+
+  it('Kosten eines Gerichts: Summe der Zutatenpreise, fehlende gezählt', () => {
+    const s = snap();
+    expect(mealCost([s.products.p1, s.products.p2, s.products.p3])).toEqual({ total: 309, priced: 2, missing: 1 });
+    expect(mealCost([])).toEqual({ total: 0, priced: 0, missing: 0 });
+    expect(mealCost(undefined)).toEqual({ total: 0, priced: 0, missing: 0 });
   });
 });
 
