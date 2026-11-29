@@ -1096,6 +1096,14 @@ main {
   color: var(--ink-2);
 }
 
+.week-label .week-cost {
+  margin-top: 2px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
 .week-label .text-btn {
   font-size: 13px;
   margin-top: 2px;

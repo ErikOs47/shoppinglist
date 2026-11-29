@@ -827,6 +827,25 @@ export function listEstimate(snapshot) {
 }
 
 /**
+ * Grobe Kosten einer Woche: Summe der Gerichtspreise aller Planeinträge (ein
+ * zweimal geplantes Gericht zählt zweimal); `priced` = Einträge mit Preis.
+ */
+export function weekCost(days) {
+  let total = 0;
+  let priced = 0;
+  for (const d of days) {
+    for (const e of d.entries) {
+      const c = mealCost(e.ingredients);
+      if (c.priced) {
+        total += c.total;
+        priced += 1;
+      }
+    }
+  }
+  return { total, priced };
+}
+
+/**
  * Grobe Kosten eines Gerichts: Summe der Stückpreise seiner Zutaten (je eine
  * Einheit, Gerichte haben keine Mengen); `missing` = Zutaten ohne Preis.
  */

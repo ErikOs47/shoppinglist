@@ -2,7 +2,7 @@
 // kein HTML einschleusen können. Texte kommen aus i18n.js.
 
 import { t, categoryLabel, getLang } from '../i18n.js';
-import { addDays, isoWeek, addMonths, mealCost } from '../core/model.js';
+import { addDays, isoWeek, addMonths, mealCost, weekCost } from '../core/model.js';
 
 export function esc(s) {
   return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -339,12 +339,14 @@ function mealRow(m, { swipe, id, action = 'open-meal', mealId, draggable = false
 export function weekHtml(days, { monday, today, offset }) {
   const sunday = addDays(monday, 6);
   const range = `${formatDay(monday, { day: 'numeric', month: 'short' })} – ${formatDay(sunday, { day: 'numeric', month: 'short' })}`;
+  const cost = weekCost(days);
   let html = `
     <div class="week-nav">
       <button class="icon-btn" data-action="week-prev" aria-label="${esc(t('meals.prevWeek'))}">${icons.chevronL}</button>
       <div class="week-label" data-testid="week-label">
         <strong>${esc(t('meals.weekTitle', { week: isoWeek(monday) }))}</strong>
         <span>${esc(range)}</span>
+        ${cost.priced ? `<span class="week-cost" data-testid="week-cost">${esc(t('meals.weekCost', { amount: formatMoney(cost.total) }))}</span>` : ''}
         ${offset ? `<button class="text-btn" data-action="week-today">${esc(t('meals.thisWeek'))}</button>` : ''}
       </div>
       <button class="icon-btn" data-action="week-next" aria-label="${esc(t('meals.nextWeek'))}">${icons.chevronR}</button>

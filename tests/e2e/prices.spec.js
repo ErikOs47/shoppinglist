@@ -243,12 +243,21 @@ test('Gerichte zeigen ihren Preis (Summe der Zutaten) in Liste und Woche', async
   await page.locator('#sheet [data-testid=pick][data-name=Bolognese]').click();
   const planned = page.locator('[data-testid=day].is-today [data-testid=planned][data-name=Bolognese]');
   await expect(planned.getByTestId('meal-price')).toHaveText(/ca\. 6,28\s€/);
+  await expect(page.getByTestId('week-cost')).toHaveText(/Woche: ca\. 6,28\s€/);
+  // zweites Gericht ohne Preis ändert die Summe nicht; nächste Woche ohne Gerichte: keine Summe
+  await page.locator('[data-testid=day].is-today [data-action=plan-add]').click();
+  await page.locator('#sheet [data-testid=pick][data-name=Zwiebelsuppe]').click();
+  await expect(page.getByTestId('week-cost')).toHaveText(/Woche: ca\. 6,28\s€/);
+  await page.getByRole('button', { name: 'Nächste Woche' }).click();
+  await expect(page.getByTestId('week-cost')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Diese Woche' }).click();
   await page.getByRole('tab', { name: 'Produkte' }).click();
   await page.locator('[data-testid=product][data-name=Zwiebel] [data-action=edit-product]').click();
   await sheet.getByLabel('Preis').fill('0,50');
   await sheet.getByRole('button', { name: 'Sichern' }).click();
   await page.getByRole('tab', { name: 'Essen' }).click();
   await expect(planned.getByTestId('meal-price')).toHaveText(/ca\. 6,78\s€/);
+  await expect(page.getByTestId('week-cost')).toHaveText(/Woche: ca\. 7,28\s€/); // Bolognese 6,78 + Zwiebelsuppe 0,50
   await expect(planned).not.toContainText('ohne Preis');
 
   expect(errors).toEqual([]);
